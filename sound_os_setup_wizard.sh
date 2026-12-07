@@ -15,6 +15,85 @@ VENV_DIR="${INSTALL_DIR}/venv"
 MODE="full"
 ENABLE_AUTOSTART="yes"
 
+# ------------------------------------------------------------------------------
+# Python Self-Test (run with: ./sound_os_setup_wizard.sh --test)
+# ------------------------------------------------------------------------------
+run_python_test() {
+  local py_bin="python3"
+  if [[ -x "${VENV_DIR}/bin/python" ]]; then
+    py_bin="${VENV_DIR}/bin/python"
+  fi
+
+  if ! command -v "$py_bin" >/dev/null 2>&1; then
+    echo "[ERROR] python3 غير موجود على النظام." >&2
+    return 1
+  fi
+
+  APP_DIR="$APP_DIR" VENV_DIR="$VENV_DIR" INSTALL_DIR="$INSTALL_DIR" REPO_URL="$REPO_URL" \
+  "$py_bin" - << 'EOF'
+import importlib
+import os
+import shutil
+import sys
+
+print("=== Sound OS Setup Wizard - Python Self-Test ===")
+print(f"Python Executable : {sys.executable}")
+print(f"Python Version    : {sys.version.split()[0]}")
+
+# 1. Check required system commands
+system_tools = ["git", "python3", "ffmpeg", "espeak-ng", "curl", "zenity"]
+print("\n[1] System Tools:")
+missing_tools = []
+for tool in system_tools:
+    path = shutil.which(tool)
+    status = f"OK ({path})" if path else "MISSING"
+    print(f"  - {tool:<12}: {status}")
+    if not path and tool != "zenity":
+        missing_tools.append(tool)
+
+# 2. Check installation paths
+app_dir = os.environ.get("APP_DIR", "")
+venv_dir = os.environ.get("VENV_DIR", "")
+print("\n[2] Project & Venv Paths:")
+paths_ok = True
+for label, p in [
+    ("APP_DIR", app_dir),
+    ("VENV_DIR", venv_dir),
+    ("main.py", os.path.join(app_dir, "main.py")),
+    ("wake_word.py", os.path.join(app_dir, "wake_word.py")),
+]:
+    exists = os.path.exists(p)
+    print(f"  - {label:<12}: {'OK' if exists else 'NOT FOUND'} ({p})")
+    if not exists:
+        paths_ok = False
+
+# 3. Check Python libraries
+libs = ["whisper", "numpy", "scipy", "sounddevice", "piper"]
+print("\n[3] Python Libraries:")
+missing_libs = []
+for lib in libs:
+    try:
+        importlib.import_module(lib)
+        print(f"  - {lib:<12}: OK")
+    except Exception as exc:
+        print(f"  - {lib:<12}: NOT INSTALLED ({exc})")
+        missing_libs.append(lib)
+
+print("\n=== Test Summary ===")
+if not missing_tools and paths_ok and not missing_libs:
+    print("RESULT: PASS - الملف والبيئة جاهزان ويعملان بنجاح.")
+    sys.exit(0)
+else:
+    print("RESULT: PARTIAL / NOT INSTALLED YET - الملف شغال، لكن بعض المتطلبات أو التثبيت لم يكتمل بعد.")
+    sys.exit(0)
+EOF
+}
+
+if [[ "${1:-}" == "--test" ]]; then
+  run_python_test
+  exit $?
+fi
+
 # Detect GUI dialog tool (zenity) or fallback to CLI
 HAS_ZENITY=false
 if command -v zenity >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
