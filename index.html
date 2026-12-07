@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sound OS v22 — مساعد صوتي عربي لذوي الإعاقة البصرية | Black Kernal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    body {
+      font-family: 'Cairo', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      animation: wavePulse 1.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-dave {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#0891B2]/20 selection:text-[#0F172A]">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0891B2] to-[#10B981] flex items-center justify-center shadow-lg shadow-[#0891B2]/30">
+          <i data-lucide="audio-waveform" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">Sound OS</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[#0891B2]/20 text-[#38BDF8] font-semibold mr-1.5">v22</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
+        <a href="#overview" class="hover:text-[#38BDF8] transition-colors">عن المشروع</a>
+        <a href="#features" class="hover:text-[#38BDF8] transition-colors">المميزات والأوامر</a>
+        <a href="#requirements" class="hover:text-[#38BDF8] transition-colors">إمكانيات الجهاز</a>
+        <a href="#updates" class="hover:text-[#38BDF8] transition-colors">التحديثات</a>
+        <a href="#download" class="hover:text-[#38BDF8] transition-colors">التحميل</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="navDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0891B2] to-[#10B981] hover:opacity-95 text-white text-sm font-bold shadow-md shadow-[#0891B2]/25 transition flex items-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تحميل v22</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" aria-label="فتح القائمة" class="md:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800 bg-[#0F172A] px-4 py-3 space-y-2 text-sm font-semibold text-slate-300">
+      <a href="#overview" class="block py-1.5 hover:text-[#38BDF8]">عن المشروع</a>
+      <a href="#features" class="block py-1.5 hover:text-[#38BDF8]">المميزات والأوامر</a>
+      <a href="#requirements" class="block py-1.5 hover:text-[#38BDF8]">إمكانيات الجهاز</a>
+      <a href="#updates" class="block py-1.5 hover:text-[#38BDF8]">التحديثات</a>
+      <a href="#download" class="block py-1.5 hover:text-[#38BDF8]">التحميل</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative overflow-hidden bg-[#0F172A] text-white py-16 sm:py-24">
+    <div class="absolute inset-0 opacity-20 pointer-events-none">
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#0891B2] blur-3xl"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#10B981] blur-3xl"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs sm:text-sm font-semibold text-[#38BDF8]">
+          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+          <span>مشروع تخرج مفتوح المصدر · فريق Black Kernal · الإصدار v22</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+          Sound OS — مساعد صوتي عربي
+          <span class="block text-transparent bg-clip-text bg-gradient-to-l from-[#38BDF8] to-[#10B981] mt-1">لذوي الإعاقة البصرية على Linux</span>
+        </h1>
+
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+          تحكم كامل في حاسوبك وإدارة ملفاتك ومحاضراتك بالصوت فقط وباللهجة المصرية أو الفصحى، دون الحاجة لشاشة أو فأرة. يبدأ مع إقلاع النظام، يفهم نيتك محلياً، ويحميك بصمام أمان ذكي.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#download" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#0891B2] to-[#10B981] hover:opacity-95 text-white font-bold shadow-lg shadow-[#0891B2]/30 transition flex items-center gap-2.5">
+            <i data-lucide="download-cloud" class="w-5 h-5"></i>
+            <span>تنزيل البرنامج مجاناً (Linux)</span>
+          </a>
+          <a href="#requirements" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold transition flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-[#38BDF8]"></i>
+            <span>فحص إمكانيات جهازك</span>
+          </a>
+        </div>
+
+        <!-- Animated Soundwave Strip + Key Metrics -->
+        <div class="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-3.5">
+            <div class="text-xl font-extrabold text-[#38BDF8]">0.04s</div>
+            <div class="text-xs text-slate-400 mt-0.5">سرعة كشف البصمة</div>
+          </div>
+          <div class="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-3.5">
+            <div class="text-xl font-extrabold text-[#10B981]">-72 dB</div>
+            <div class="text-xs text-slate-400 mt-0.5">دقة مرشح Kaiser-sinc</div>
+          </div>
+          <div class="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-3.5">
+            <div class="text-xl font-extrabold text-[#38BDF8]">10 رنّات</div>
+            <div class="text-xs text-slate-400 mt-0.5">تغذية سمعية فورية</div>
+          </div>
+          <div class="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-3.5">
+            <div class="text-xl font-extrabold text-[#10B981]">14 حالة</div>
+            <div class="text-xs text-slate-400 mt-0.5">تفاعلية للروبوت ديف</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-900">
+          <img src="assets/hero-dave.jpg" alt="الروبوت ديف والموجات الصوتية لمشروع Sound OS" class="w-full h-auto object-cover" />
+          <div class="p-4 bg-slate-900/95 border-t border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <div class="flex items-end gap-1 h-5">
+                <span class="w-1 h-3 bg-[#0891B2] rounded-full wave-bar"></span>
+                <span class="w-1 h-5 bg-[#10B981] rounded-full wave-bar" style="animation-delay:0.2s"></span>
+                <span class="w-1 h-4 bg-[#38BDF8] rounded-full wave-bar" style="animation-delay:0.4s"></span>
+                <span class="w-1 h-5 bg-[#10B981] rounded-full wave-bar" style="animation-delay:0.6s"></span>
+                <span class="w-1 h-2.5 bg-[#0891B2] rounded-full wave-bar" style="animation-delay:0.8s"></span>
+              </div>
+              <span class="text-xs font-bold text-slate-200">جاهز للاستماع: قل «ساوند»</span>
+            </div>
+            <span class="text-xs text-[#10B981] font-semibold">Linux Native</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overview & Interactive Dave Preview -->
+  <section id="overview" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="inline-block text-xs font-extrabold tracking-wide uppercase text-[#0891B2] bg-[#0891B2]/10 px-3 py-1 rounded-full">لماذا Sound OS؟</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">استقلالية كاملة للطالب والمستخدم الكفيف</h2>
+        <p class="text-slate-600 leading-relaxed">
+          صُمم Sound OS ليحل مشكلة حقيقية: الطالب الجامعي الكفيف الذي يريد إنشاء مجلدات محاضراته، تصفح يوتيوب التعليمي، أو تعديل إعدادات الصوت والسطوع على Linux دون مساعدة مبصر. يعمل المساعد تلقائياً عند الإقلاع عبر <span class="mono bg-slate-200/70 px-1.5 py-0.5 rounded text-xs font-semibold">systemd</span> ويُصدر 3 رنّات تصاعدية تعلن جاهزيته.
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+          <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-[#0891B2]/10 text-[#0891B2] flex items-center justify-center mb-2.5">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-sm">بصمة صوتية ذكية</h3>
+            <p class="text-xs text-slate-600 mt-1">تدريب كلمة «ساوند» بـ 20–30 عينة متنوعة عبر <span class="mono">wake_word.py</span>.</p>
+          </div>
+          <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mb-2.5">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-sm">صمام أمان للأوامر</h3>
+            <p class="text-xs text-slate-600 mt-1">فحص <span class="mono">allowlist</span> بحد 3 أوامر ومنع كتم الميكروفون أو إظلام الشاشة.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Dave Mascot Card -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl bg-white p-6 shadow-md border border-slate-200/80 space-y-5">
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <img src="assets/dave-gui.jpg" alt="المساعد التفاعلي ديف" class="w-36 h-44 object-cover rounded-2xl float-dave shrink-0 border border-slate-100" />
+            <div class="space-y-3 text-center sm:text-right flex-1">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold" id="daveBadge">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span id="daveStateTitle">سعيد (نجاح التنفيذ)</span>
+              </div>
+              <p class="text-sm font-bold text-[#0F172A] bg-[#F8FAFC] p-3.5 rounded-2xl border border-slate-200/70" id="daveBubble">
+                «تم إنشاء مجلد المحاضرات بنجاح! — رنّة Excellent»
+              </p>
+              <p class="text-xs text-slate-500" id="daveTechMeta">
+                الإشارة: <span class="mono font-semibold text-[#0891B2]">robot_signal.py → HAPPY_HEARTS</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4">
+            <div class="text-xs font-bold text-slate-500 mb-2.5">جرّب حالات الروبوت «ديف» التفاعلية (من أصل 14 حالة):</div>
+            <div class="flex flex-wrap gap-2" id="daveButtons">
+              <button type="button" data-state="happy" class="dave-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0891B2] text-white transition">سعيد بقلوب</button>
+              <button type="button" data-state="listening" class="dave-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">يستمع</button>
+              <button type="button" data-state="thinking" class="dave-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">يفكر</button>
+              <button type="button" data-state="sad" class="dave-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">أمر مرفوض</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features & Egyptian Voice Commands Explorer -->
+  <section id="features" class="py-16 bg-white border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-extrabold uppercase text-[#0891B2] bg-[#0891B2]/10 px-3 py-1 rounded-full">المميزات والملفات البرمجية</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">أوامر باللهجة المصرية وقوة معمارية متكاملة</h2>
+        <p class="text-sm text-slate-600 mt-2">تصفح قدرات النظام وأمثلة الأوامر الصوتية المرتبطة بكل وحدة برمجية.</p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8" id="featureTabs">
+        <button type="button" data-cat="all" class="feat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0F172A] text-white transition">الكل</button>
+        <button type="button" data-cat="voice" class="feat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">البصمة ومعالجة الصوت</button>
+        <button type="button" data-cat="ai" class="feat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">الذكاء الاصطناعي والأمان</button>
+        <button type="button" data-cat="mic" class="feat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">الميكروفون والرنّات</button>
+        <button type="button" data-cat="gui" class="feat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">الواجهة والنطق</button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="featureGrid"></div>
+    </div>
+  </section>
+
+  <!-- Hardware & System Requirements + Interactive Compatibility Checker -->
+  <section id="requirements" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="text-xs font-extrabold uppercase text-[#10B981] bg-[#10B981]/10 px-3 py-1 rounded-full">إمكانيات الجهاز المطلوبة</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">هل جهازك جاهز لتشغيل Sound OS v22؟</h2>
+      <p class="text-sm text-slate-600 mt-2">يدعم النظام التشغيل على الأجهزة المتوسطة والقوية باختيار النموذج الأنسب لقدرات عتادك.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-10">
+      <!-- Minimum Tier -->
+      <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#0891B2]/10 text-[#0891B2] flex items-center justify-center">
+              <i data-lucide="laptop" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-lg">الحد الأدنى (الوضع الخفيف)</h3>
+              <p class="text-xs text-slate-500">مناسب لـ Whisper large-v3-turbo أو Vosk</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">CPU Only</span>
+        </div>
+        <ul class="space-y-2.5 text-sm text-slate-700">
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>نظام التشغيل:</strong> Ubuntu 22.04+ / Debian 12+ / Arch Linux (x86_64)</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>المعالج:</strong> 4 أنوية حديثة (Intel Core i5 / AMD Ryzen 5 أو أحدث)</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>الذاكرة (RAM):</strong> 8 GB كحد أدنى</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>التخزين:</strong> 10 GB مساحة فارغة للنماذج والـ TTS Cache</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>الصوت:</strong> ميكروفون مدمج أو USB + PipeWire (<span class="mono text-xs">wpctl</span>) أو PulseAudio (<span class="mono text-xs">pactl</span>)</span></li>
+        </ul>
+      </div>
+
+      <!-- Recommended Tier -->
+      <div class="rounded-3xl bg-[#0F172A] text-white p-6 shadow-lg border border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#10B981]/20 text-[#10B981] flex items-center justify-center">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-lg">الموصى به (الأداء الكامل)</h3>
+              <p class="text-xs text-slate-400">مناسب لـ Whisper large-v3 + Ollama محلياً</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#10B981]/20 text-[#10B981]">أسرع استجابة</span>
+        </div>
+        <ul class="space-y-2.5 text-sm text-slate-200">
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#10B981] shrink-0"></i><span><strong>نظام التشغيل:</strong> Ubuntu 24.04 LTS أو أي توزيعة تدعم <span class="mono text-xs">systemd</span></span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#10B981] shrink-0"></i><span><strong>المعالج والرسوميات:</strong> 6–8 أنوية + بطاقة NVIDIA (VRAM 6–8 GB CUDA)</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#10B981] shrink-0"></i><span><strong>الذاكرة (RAM):</strong> 16 GB لتشغيل Whisper وOllama بسلاسة</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#10B981] shrink-0"></i><span><strong>التخزين:</strong> 20 GB SSD لتحميل أوزان النماذج بسرعة</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#10B981] shrink-0"></i><span><strong>الشبكة:</strong> إنترنت لمرة واحدة أثناء التثبيت، ثم عمل محلي كامل</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Interactive Compatibility Checker -->
+    <div class="rounded-3xl bg-white p-6 sm:p-8 shadow-md border border-slate-200">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <h3 class="text-lg font-extrabold flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-[#0891B2]"></i>
+            <span>فاحص التوافق التفاعلي لجهازك</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">اختر مواصفات جهازك لتحديد الوضع الأنسب لتشغيل Sound OS.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 mb-6">
+        <div>
+          <label for="ramSelect" class="block text-xs font-bold text-slate-600 mb-1.5">حجم الذاكرة (RAM)</label>
+          <select id="ramSelect" class="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0891B2]">
+            <option value="4">4 GB (أجهزة قديمة)</option>
+            <option value="8" selected>8 GB (قياسي)</option>
+            <option value="16">16 GB فأكثر (أداء عالٍ)</option>
+          </select>
+        </div>
+        <div>
+          <label for="gpuSelect" class="block text-xs font-bold text-slate-600 mb-1.5">بطاقة الرسوميات (GPU)</label>
+          <select id="gpuSelect" class="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0891B2]">
+            <option value="none" selected>مدمج / بدون GPU مخصص</option>
+            <option value="nvidia">NVIDIA CUDA (6 GB VRAM+)</option>
+          </select>
+        </div>
+        <div>
+          <label for="audioSelect" class="block text-xs font-bold text-slate-600 mb-1.5">خادم الصوت في Linux</label>
+          <select id="audioSelect" class="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0891B2]">
+            <option value="pipewire" selected>PipeWire (wpctl)</option>
+            <option value="pulse">PulseAudio (pactl)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="compatResult" class="rounded-2xl bg-[#EEF6FA] border border-[#0891B2]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-extrabold text-[#0F172A]" id="compatTitle">التوصية: وضع الأداء المتوازن (Whisper large-v3-turbo)</div>
+          <p class="text-xs text-slate-600 mt-1" id="compatDesc">يعمل بسلاسة على ذاكرة 8 GB مع استجابة سريعة دون بطاقة رسوميات منفصلة، ومتوافق مع PipeWire.</p>
+        </div>
+        <span id="compatBadge" class="shrink-0 px-3.5 py-1.5 rounded-xl bg-[#0891B2] text-white text-xs font-bold">متوافق 100%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Updates & Changelog Section -->
+  <section id="updates" class="py-16 bg-white border-y border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-extrabold uppercase text-[#0891B2] bg-[#0891B2]/10 px-3 py-1 rounded-full">سجل التحديثات</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">تابع تطور Sound OS وخارطة الطريق</h2>
+        </div>
+        <div class="flex flex-wrap gap-2" id="updateFilters">
+          <button type="button" data-ver="all" class="upd-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0F172A] text-white transition">الكل</button>
+          <button type="button" data-ver="v22" class="upd-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">v22 (الحالي)</button>
+          <button type="button" data-ver="roadmap" class="upd-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">القادم v23</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5" id="updatesGrid"></div>
+    </div>
+  </section>
+
+  <!-- Software Download Center -->
+  <section id="download" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-3xl bg-[#0F172A] text-white p-8 sm:p-12 shadow-2xl border border-slate-800 relative overflow-hidden">
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/20 text-[#10B981] text-xs font-bold">
+            <i data-lucide="package-check" class="w-4 h-4"></i>
+            <span>الإصدار المستقر v22.0 · مجاني ومفتوح المصدر</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold">حمّل Sound OS وثبّته كأي برنامج عادي</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            اختر الحزمة المناسبة لجهازك، ثم شغّل سكربت التثبيت لتفعيل الإقلاع التلقائي (<span class="mono text-xs text-[#38BDF8]">install_autostart.sh</span>) وتجهيز حزم الصوت العربي (<span class="mono text-xs text-[#38BDF8]">setup_voice.sh</span>) في دقائق.
+          </p>
+
+          <!-- Package Selector -->
+          <div class="grid sm:grid-cols-2 gap-3 pt-1">
+            <button type="button" data-pkg="full" class="pkg-btn text-right p-4 rounded-2xl border-2 border-[#0891B2] bg-[#0891B2]/15 transition">
+              <div class="font-bold text-sm flex items-center justify-between">
+                <span>الحزمة الكاملة v22</span>
+                <span class="text-xs text-[#38BDF8]">Linux x86_64</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">تشمل المثبت التلقائي، واجهة ديف، وملفات الصوت.</p>
+            </button>
+            <button type="button" data-pkg="lite" class="pkg-btn text-right p-4 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-slate-500 transition">
+              <div class="font-bold text-sm flex items-center justify-between">
+                <span>الحزمة الخفيفة (8GB RAM)</span>
+                <span class="text-xs text-[#10B981]">Turbo / Vosk</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">مهيأة للأجهزة المتوسطة دون الحاجة لـ GPU.</p>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button id="primaryDownloadBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#0891B2] to-[#10B981] hover:opacity-95 text-white font-extrabold shadow-lg shadow-[#0891B2]/30 transition flex items-center gap-2.5">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span id="downloadBtnLabel">تنزيل مثبت Sound OS v22 (.sh)</span>
+            </button>
+            <button id="copyCmdBtn" type="button" class="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+              <i data-lucide="copy" class="w-4 h-4 text-[#38BDF8]"></i>
+              <span>نسخ أمر التثبيت السريع</span>
+            </button>
+          </div>
+          <p id="copyToast" class="hidden text-xs text-[#10B981] font-bold">تم نسخ أمر التثبيت إلى الحافظة بنجاح!</p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <span class="text-xs font-bold text-slate-400">خطوات التثبيت عبر الطرفية</span>
+              <span class="mono text-xs text-[#10B981]">bash</span>
+            </div>
+            <pre class="mono text-xs text-slate-200 leading-relaxed overflow-x-auto" id="terminalBlock">chmod +x sound_os_setup_wizard.sh
+./sound_os_setup_wizard.sh</pre>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+              <span>إلغاء الإقلاع التلقائي:</span>
+              <span class="mono text-[#38BDF8]">./uninstall_autostart.sh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#0F172A] text-slate-400 border-t border-slate-800 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-white">
+        <i data-lucide="audio-waveform" class="w-4 h-4 text-[#0891B2]"></i>
+        <span>Sound OS v22 · فريق Black Kernal (7 فرق · 10 أعضاء)</span>
+      </div>
+      <p>مشروع تخرج مفتوح المصدر لتمكين المكفوفين وضعاف البصر على نظام Linux</p>
+    </div>
+  </footer>
+
+  <!-- Download Confirmation Modal -->
+  <div id="downloadModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base">بدأ تنزيل مثبت Sound OS v22</h3>
+            <p class="text-xs text-slate-500" id="modalPkgName">الحزمة الكاملة — Linux x86_64</p>
+          </div>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="إغلاق" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        تم توليد ملف المثبت <span class="mono font-semibold text-[#0891B2]">sound_os_setup_wizard.sh</span>. بعد اكتمال التنزيل، شغّل الأوامر التالية في الطرفية لبدء الإعداد الصوتي الأولي:
+      </p>
+      <div class="rounded-xl bg-[#0F172A] text-slate-200 p-3 mono text-xs">
+        chmod +x sound_os_setup_wizard.sh &amp;&amp; ./sound_os_setup_wizard.sh
+      </div>
+      <div class="flex justify-end">
+        <button id="modalOkBtn" type="button" class="px-5 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800 transition">حسناً، فهمت</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
