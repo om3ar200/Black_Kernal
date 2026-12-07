@@ -202,8 +202,8 @@ const DAVE_STATES = {
             selectedPkg === "lite" ? "تنزيل الحزمة الخفيفة v22 (.sh)" : "تنزيل مثبت Sound OS v22 (.sh)";
           document.getElementById("terminalBlock").textContent =
             selectedPkg === "lite"
-              ? "chmod +x sound_os_setup_wizard.sh\n./sound_os_setup_wizard.sh"
-              : "chmod +x sound_os_setup_wizard.sh\n./sound_os_setup_wizard.sh";
+              ? "chmod +x Downloads/sound_os_setup_wizard.sh\n./Downloas/sound_os_setup_wizard.sh"
+              : "chmod +x Downloas/sound_os_setup_wizard.sh\n./Downloas/sound_os_setup_wizard.sh";
         });
       });
 
