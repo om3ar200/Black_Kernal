@@ -106,7 +106,7 @@ const DAVE_STATES = {
 
     function triggerDownload() {
       const a = document.createElement("a");
-      a.href = "downloads/sound_os_setup_wizard.sh";
+      a.href = "./sound_os_setup_wizard.sh";
       a.download = "sound_os_setup_wizard.sh";
       document.body.appendChild(a);
       a.click();
