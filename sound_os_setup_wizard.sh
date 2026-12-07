@@ -2,12 +2,15 @@
 # ==============================================================================
 # Sound OS v22 - Guided Setup Wizard (Next -> Next -> Install)
 # Team: Black Kernal
-# Supports: Graphical Wizard (zenity) with automatic Terminal fallback
+# Downloads the Sound OS project + installs missing languages/libraries + sets up autostart
 # ==============================================================================
 set -euo pipefail
 
 APP_NAME="Sound OS v22"
+# ضع هنا رابط مستودع مشروع Sound OS الفعلي على GitHub:
+REPO_URL="https://github.com/om3ar200/Sound-Operating-System.git"
 INSTALL_DIR="${HOME}/.local/share/sound_os"
+APP_DIR="${INSTALL_DIR}/app"
 VENV_DIR="${INSTALL_DIR}/venv"
 MODE="full"
 ENABLE_AUTOSTART="yes"
@@ -21,7 +24,7 @@ fi
 ui_info() {
   local title="$1" msg="$2"
   if $HAS_ZENITY; then
-    zenity --info --title="$title" --text="$msg" --ok-label="التالي (Next)" --width=460
+    zenity --info --title="$title" --text="$msg" --ok-label="التالي (Next)" --width=480
   else
     echo -e "\n=== $title ===\n$msg"
     read -r -p "اضغط Enter للمتابعة (Next)..." _
@@ -32,8 +35,8 @@ ui_confirm() {
   local title="$1" msg="$2"
   if $HAS_ZENITY; then
     zenity --question --title="$title" --text="$msg" \
-      --ok-label="موافق، ابدأ التثبيت (Install)" \
-      --cancel-label="إلغاء (Cancel)" --width=480
+      --ok-label="موافق، ابدأ التنزيل والتثبيت (Install)" \
+      --cancel-label="إلغاء (Cancel)" --width=500
   else
     echo -e "\n=== $title ===\n$msg"
     read -r -p "هل توافق على المتابعة؟ [y/N]: " ans
@@ -79,6 +82,7 @@ ui_choose_autostart() {
 
 detect_missing_system_pkgs() {
   local missing=()
+  command -v git >/dev/null 2>&1 || missing+=("git")
   command -v python3 >/dev/null 2>&1 || missing+=("python3")
   python3 -m venv --help >/dev/null 2>&1 || missing+=("python3-venv")
   command -v pip3 >/dev/null 2>&1 || missing+=("python3-pip")
@@ -103,40 +107,55 @@ install_system_pkgs() {
   fi
 }
 
+download_project() {
+  mkdir -p "$INSTALL_DIR"
+  if [[ -f "./main.py" && -f "./wake_word.py" ]]; then
+    # إذا شُغّل المعالج من داخل مجلد المشروع مباشرة
+    cp -r . "$APP_DIR"
+  elif [[ -d "${APP_DIR}/.git" ]]; then
+    git -C "$APP_DIR" pull --ff-only >/dev/null
+  else
+    git clone --depth 1 "$REPO_URL" "$APP_DIR" >/dev/null
+  fi
+}
+
 run_installation() {
   local missing_pkgs="$1"
   {
     echo "10"; echo "# جاري التحقق من بيئة النظام والحزم..."
     if [[ -n "$missing_pkgs" ]]; then
-      echo "25"; echo "# جاري تثبيت اللغات والمكتبات الناقصة ($missing_pkgs)..."
+      echo "22"; echo "# جاري تثبيت اللغات والمكتبات الناقصة ($missing_pkgs)..."
       install_system_pkgs "$missing_pkgs"
     fi
 
-    echo "45"; echo "# جاري إنشاء البيئة المعزولة Python venv في $VENV_DIR..."
-    mkdir -p "$INSTALL_DIR"
+    echo "38"; echo "# جاري تنزيل ملفات مشروع Sound OS v22 إلى $APP_DIR..."
+    download_project
+
+    echo "55"; echo "# جاري إنشاء البيئة المعزولة Python venv في $VENV_DIR..."
     python3 -m venv "$VENV_DIR"
     "${VENV_DIR}/bin/pip" install --upgrade pip wheel >/dev/null
 
-    echo "65"; echo "# جاري تثبيت مكتبات الذكاء الاصطناعي والصوت..."
+    echo "70"; echo "# جاري تثبيت مكتبات الذكاء الاصطناعي والصوت..."
+    cd "$APP_DIR"
     if [[ -f "./requirements.txt" ]]; then
       "${VENV_DIR}/bin/pip" install -r ./requirements.txt >/dev/null
     else
       "${VENV_DIR}/bin/pip" install openai-whisper numpy scipy sounddevice piper-tts >/dev/null
     fi
 
-    echo "80"; echo "# جاري تجهيز حزم الصوت العربي (setup_voice.sh)..."
+    echo "84"; echo "# جاري تجهيز حزم الصوت العربي (setup_voice.sh)..."
     if [[ -x "./setup_voice.sh" ]]; then
       ./setup_voice.sh --mode "$MODE" >/dev/null
     fi
 
-    echo "92"; echo "# جاري إعداد الإقلاع التلقائي..."
+    echo "94"; echo "# جاري إعداد الإقلاع التلقائي..."
     if [[ "$ENABLE_AUTOSTART" == "yes" && -x "./install_autostart.sh" ]]; then
       ./install_autostart.sh --boot >/dev/null
     fi
 
-    echo "100"; echo "# اكتمل تثبيت Sound OS v22 بنجاح!"
+    echo "100"; echo "# اكتمل تنزيل وتثبيت Sound OS v22 بنجاح!"
   } | if $HAS_ZENITY; then
-    zenity --progress --title="جاري تثبيت $APP_NAME" --text="بدء التثبيت..." --percentage=0 --auto-close --width=480
+    zenity --progress --title="جاري تنزيل وتثبيت $APP_NAME" --text="بدء التثبيت..." --percentage=0 --auto-close --width=500
   else
     while IFS= read -r line; do echo "$line"; done
   fi
@@ -144,7 +163,7 @@ run_installation() {
 
 # --- Step 1: Welcome ---
 ui_info "معالج تثبيت $APP_NAME" \
-  "مرحباً بك في معالج تثبيت Sound OS v22 من فريق Black Kernal.\n\nسيقوم هذا المعالج بفحص جهازك، تثبيت المتطلبات الناقصة بعد موافقتك، وإعداد المساعد الصوتي للعمل مباشرة."
+  "مرحباً بك في معالج تثبيت Sound OS v22 من فريق Black Kernal.\n\nسيقوم هذا المعالج بتنزيل ملفات المشروع، فحص جهازك، تثبيت المتطلبات الناقصة بعد موافقتك، وإعداد المساعد الصوتي للعمل مباشرة."
 
 # --- Step 2: Mode & Autostart ---
 ui_choose_mode
@@ -152,19 +171,19 @@ ui_choose_autostart
 
 # --- Step 3: Dependency Scan & User Approval ---
 MISSING=$(detect_missing_system_pkgs)
-DEP_MSG="الحزم الأساسية جاهزة، وسيتم إنشاء بيئة Python وتثبيت مكتبات Sound OS."
+DEP_MSG="سيتم تنزيل مشروع Sound OS إلى:\n$APP_DIR\n\nكما سيتم إنشاء بيئة Python وتثبيت مكتبات المشروع."
 if [[ -n "$MISSING" ]]; then
-  DEP_MSG="تم رصد متطلبات ناقصة على جهازك:\n• $MISSING\n\nسيتم تنزيلها وتثبيتها تلقائياً مع مكتبات Python وWhisper وPiper.\nهل توافق على البدء؟"
+  DEP_MSG="سيتم تنزيل مشروع Sound OS إلى:\n$APP_DIR\n\nكما تم رصد متطلبات ناقصة على جهازك:\n• $MISSING\n\nسيتم تنزيلها وتثبيتها تلقائياً بعد موافقتك. هل توافق على البدء؟"
 fi
 
-if ! ui_confirm "موافقة التثبيت - $APP_NAME" "$DEP_MSG"; then
+if ! ui_confirm "موافقة التنزيل والتثبيت - $APP_NAME" "$DEP_MSG"; then
   ui_info "تم الإلغاء" "تم إلغاء التثبيت بناءً على طلبك."
   exit 0
 fi
 
-# --- Step 4: Execute Installation ---
+# --- Step 4: Execute Download & Installation ---
 run_installation "$MISSING"
 
 # --- Step 5: Finish ---
 ui_info "اكتمل التثبيت" \
-  "تم تثبيت $APP_NAME (وضع: $MODE) بنجاح!\nيمكنك الآن إعادة تشغيل الجهاز أو قول «ساوند» للبدء."
+  "تم تنزيل وتثبيت $APP_NAME (وضع: $MODE) في $APP_DIR بنجاح!\nيمكنك الآن إعادة تشغيل الجهاز أو قول «ساوند» للبدء."
