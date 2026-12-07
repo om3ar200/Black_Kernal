@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Sound OS v22 - Guided Setup Wizard (Next -> Next -> Install)
+# Sound OS v22 - Guided Setup Wizard (Confirm -> Choose -> Install Requirements)
 # Team: Black Kernal
-# Downloads the Sound OS project + installs missing languages/libraries + sets up autostart
 # ==============================================================================
 set -euo pipefail
 
 APP_NAME="Sound OS v22"
-# ضع هنا رابط مستودع مشروع Sound OS الفعلي على GitHub:
 REPO_URL="https://github.com/om3ar200/Sound-Operating-System.git"
 INSTALL_DIR="${HOME}/.local/share/sound_os"
 APP_DIR="${INSTALL_DIR}/app"
@@ -40,7 +38,6 @@ print("=== Sound OS Setup Wizard - Python Self-Test ===")
 print(f"Python Executable : {sys.executable}")
 print(f"Python Version    : {sys.version.split()[0]}")
 
-# 1. Check required system commands
 system_tools = ["git", "python3", "ffmpeg", "espeak-ng", "curl", "zenity"]
 print("\n[1] System Tools:")
 missing_tools = []
@@ -51,7 +48,6 @@ for tool in system_tools:
     if not path and tool != "zenity":
         missing_tools.append(tool)
 
-# 2. Check installation paths
 app_dir = os.environ.get("APP_DIR", "")
 venv_dir = os.environ.get("VENV_DIR", "")
 print("\n[2] Project & Venv Paths:")
@@ -67,7 +63,6 @@ for label, p in [
     if not exists:
         paths_ok = False
 
-# 3. Check Python libraries
 libs = ["whisper", "numpy", "scipy", "sounddevice", "piper"]
 print("\n[3] Python Libraries:")
 missing_libs = []
@@ -115,10 +110,10 @@ ui_confirm() {
   if $HAS_ZENITY; then
     zenity --question --title="$title" --text="$msg" \
       --ok-label="موافق، ابدأ التنزيل والتثبيت (Install)" \
-      --cancel-label="إلغاء (Cancel)" --width=500
+      --cancel-label="إلغاء (Cancel)" --width=520
   else
     echo -e "\n=== $title ===\n$msg"
-    read -r -p "هل توافق على المتابعة؟ [y/N]: " ans
+    read -r -p "هل توافق على تنزيل المتطلبات والبدء؟ [y/N]: " ans
     [[ "${ans,,}" == "y" || "${ans,,}" == "yes" ]]
   fi
 }
@@ -174,12 +169,25 @@ detect_missing_system_pkgs() {
 install_system_pkgs() {
   local pkgs="$1"
   [[ -z "$pkgs" ]] && return 0
+  echo "جاري تثبيت اللغات وحزم النظام الناقصة: $pkgs"
   if command -v apt-get >/dev/null 2>&1; then
-    pkexec bash -c "apt-get update && apt-get install -y $pkgs" 2>/dev/null || sudo bash -c "apt-get update && apt-get install -y $pkgs"
+    if $HAS_ZENITY && command -v pkexec >/dev/null 2>&1; then
+      pkexec bash -c "apt-get update && apt-get install -y $pkgs" || sudo bash -c "apt-get update && apt-get install -y $pkgs"
+    else
+      sudo bash -c "apt-get update && apt-get install -y $pkgs"
+    fi
   elif command -v dnf >/dev/null 2>&1; then
-    pkexec dnf install -y $pkgs 2>/dev/null || sudo dnf install -y $pkgs
+    if $HAS_ZENITY && command -v pkexec >/dev/null 2>&1; then
+      pkexec dnf install -y $pkgs || sudo dnf install -y $pkgs
+    else
+      sudo dnf install -y $pkgs
+    fi
   elif command -v pacman >/dev/null 2>&1; then
-    pkexec pacman -Sy --noconfirm $pkgs 2>/dev/null || sudo pacman -Sy --noconfirm $pkgs
+    if $HAS_ZENITY && command -v pkexec >/dev/null 2>&1; then
+      pkexec pacman -Sy --noconfirm $pkgs || sudo pacman -Sy --noconfirm $pkgs
+    else
+      sudo pacman -Sy --noconfirm $pkgs
+    fi
   else
     echo "مدير الحزم غير معروف؛ يرجى تثبيت: $pkgs" >&2
     return 1
@@ -189,7 +197,6 @@ install_system_pkgs() {
 download_project() {
   mkdir -p "$INSTALL_DIR"
   if [[ -f "./main.py" && -f "./wake_word.py" ]]; then
-    # إذا شُغّل المعالج من داخل مجلد المشروع مباشرة
     cp -r . "$APP_DIR"
   elif [[ -d "${APP_DIR}/.git" ]]; then
     git -C "$APP_DIR" pull --ff-only >/dev/null
@@ -200,21 +207,21 @@ download_project() {
 
 run_installation() {
   local missing_pkgs="$1"
-  {
-    echo "10"; echo "# جاري التحقق من بيئة النظام والحزم..."
-    if [[ -n "$missing_pkgs" ]]; then
-      echo "22"; echo "# جاري تثبيت اللغات والمكتبات الناقصة ($missing_pkgs)..."
-      install_system_pkgs "$missing_pkgs"
-    fi
 
-    echo "38"; echo "# جاري تنزيل ملفات مشروع Sound OS v22 إلى $APP_DIR..."
+  # تثبيت حزم النظام خارج الـ pipe حتى يعمل sudo / pkexec لطلب كلمة المرور بشكل سليم
+  if [[ -n "$missing_pkgs" ]]; then
+    install_system_pkgs "$missing_pkgs"
+  fi
+
+  {
+    echo "25"; echo "# جاري تنزيل ملفات مشروع Sound OS v22 إلى $APP_DIR..."
     download_project
 
-    echo "55"; echo "# جاري إنشاء البيئة المعزولة Python venv في $VENV_DIR..."
+    echo "45"; echo "# جاري إنشاء البيئة المعزولة Python venv في $VENV_DIR..."
     python3 -m venv "$VENV_DIR"
     "${VENV_DIR}/bin/pip" install --upgrade pip wheel >/dev/null
 
-    echo "70"; echo "# جاري تثبيت مكتبات الذكاء الاصطناعي والصوت..."
+    echo "65"; echo "# جاري تنزيل وتثبيت مكتبات requirements..."
     cd "$APP_DIR"
     if [[ -f "./requirements.txt" ]]; then
       "${VENV_DIR}/bin/pip" install -r ./requirements.txt >/dev/null
@@ -222,17 +229,17 @@ run_installation() {
       "${VENV_DIR}/bin/pip" install openai-whisper numpy scipy sounddevice piper-tts >/dev/null
     fi
 
-    echo "84"; echo "# جاري تجهيز حزم الصوت العربي (setup_voice.sh)..."
+    echo "85"; echo "# جاري تجهيز حزم الصوت العربي (setup_voice.sh)..."
     if [[ -x "./setup_voice.sh" ]]; then
       ./setup_voice.sh --mode "$MODE" >/dev/null
     fi
 
-    echo "94"; echo "# جاري إعداد الإقلاع التلقائي..."
+    echo "95"; echo "# جاري إعداد الإقلاع التلقائي..."
     if [[ "$ENABLE_AUTOSTART" == "yes" && -x "./install_autostart.sh" ]]; then
       ./install_autostart.sh --boot >/dev/null
     fi
 
-    echo "100"; echo "# اكتمل تنزيل وتثبيت Sound OS v22 بنجاح!"
+    echo "100"; echo "# اكتمل تنزيل وتثبيت Sound OS v22 وجميع المتطلبات بنجاح!"
   } | if $HAS_ZENITY; then
     zenity --progress --title="جاري تنزيل وتثبيت $APP_NAME" --text="بدء التثبيت..." --percentage=0 --auto-close --width=500
   else
@@ -240,29 +247,26 @@ run_installation() {
   fi
 }
 
-# --- Step 1: Welcome ---
-ui_info "معالج تثبيت $APP_NAME" \
-  "مرحباً بك في معالج تثبيت Sound OS v22 من فريق Black Kernal.\n\nسيقوم هذا المعالج بتنزيل ملفات المشروع، فحص جهازك، تثبيت المتطلبات الناقصة بعد موافقتك، وإعداد المساعد الصوتي للعمل مباشرة."
+# --- Step 1: Immediate Scan & Confirmation ---
+MISSING=$(detect_missing_system_pkgs)
+DEP_MSG="مرحباً بك في معالج تثبيت $APP_NAME (فريق Black Kernal).\n\nسيقوم المعالج بتنزيل المشروع إلى:\n$APP_DIR\nوتثبيت بيئة Python ومكتبات requirements.txt."
+if [[ -n "$MISSING" ]]; then
+  DEP_MSG="$DEP_MSG\n\nكما تم رصد لغات/حزم نظام ناقصة على جهازك:\n• $MISSING\nوسيتم تنزيلها وتثبيتها تلقائياً."
+fi
+DEP_MSG="$DEP_MSG\n\nهل توافق على البدء في تنزيل المتطلبات والتثبيت الآن؟"
+
+if ! ui_confirm "تأكيد التثبيت - $APP_NAME" "$DEP_MSG"; then
+  ui_info "تم الإلغاء" "تم إلغاء التثبيت بناءً على طلبك."
+  exit 0
+fi
 
 # --- Step 2: Mode & Autostart ---
 ui_choose_mode
 ui_choose_autostart
 
-# --- Step 3: Dependency Scan & User Approval ---
-MISSING=$(detect_missing_system_pkgs)
-DEP_MSG="سيتم تنزيل مشروع Sound OS إلى:\n$APP_DIR\n\nكما سيتم إنشاء بيئة Python وتثبيت مكتبات المشروع."
-if [[ -n "$MISSING" ]]; then
-  DEP_MSG="سيتم تنزيل مشروع Sound OS إلى:\n$APP_DIR\n\nكما تم رصد متطلبات ناقصة على جهازك:\n• $MISSING\n\nسيتم تنزيلها وتثبيتها تلقائياً بعد موافقتك. هل توافق على البدء؟"
-fi
-
-if ! ui_confirm "موافقة التنزيل والتثبيت - $APP_NAME" "$DEP_MSG"; then
-  ui_info "تم الإلغاء" "تم إلغاء التثبيت بناءً على طلبك."
-  exit 0
-fi
-
-# --- Step 4: Execute Download & Installation ---
+# --- Step 3: Execute System Packages + Project + Requirements Installation ---
 run_installation "$MISSING"
 
-# --- Step 5: Finish ---
+# --- Step 4: Finish ---
 ui_info "اكتمل التثبيت" \
-  "تم تنزيل وتثبيت $APP_NAME (وضع: $MODE) في $APP_DIR بنجاح!\nيمكنك الآن إعادة تشغيل الجهاز أو قول «ساوند» للبدء."
+  "تم تنزيل وتثبيت $APP_NAME (وضع: $MODE) وجميع المتطلبات في $APP_DIR بنجاح!\nيمكنك الآن إعادة تشغيل الجهاز أو قول «ساوند» للبدء."
