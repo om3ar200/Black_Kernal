@@ -320,7 +320,7 @@
           <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>المعالج:</strong> 4 أنوية حديثة (Intel Core i5 / AMD Ryzen 5 أو أحدث)</span></li>
           <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>الذاكرة (RAM):</strong> 8 GB كحد أدنى</span></li>
           <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>التخزين:</strong> 10 GB مساحة فارغة للنماذج والـ TTS Cache</span></li>
-          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>الصوت:</strong> ميكروفون مدمج أو USB + PipeWire (<span class="mono text-xs">wpctl</span>) أو PulseAudio (<span class="mono text-xs">pactl</span>)</span></li>
+          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#0891B2] shrink-0"></i><span><strong>الصوت والمكتبات:</strong> ميكروفون + PipeWire (<span class="mono text-xs">wpctl</span>) أو PulseAudio + <span class="mono text-xs">faster-whisper</span> و<span class="mono text-xs">piper-tts</span></span></li>
         </ul>
       </div>
 
@@ -462,8 +462,9 @@
               <span class="text-xs font-bold text-slate-400">خطوات التثبيت عبر الطرفية</span>
               <span class="mono text-xs text-[#10B981]">bash</span>
             </div>
-            <pre class="mono text-xs text-slate-200 leading-relaxed overflow-x-auto" id="terminalBlock">chmod +x Downloads/sound_os_setup_wizard.sh
-./Downloads/sound_os_setup_wizard.sh -y</pre>
+            <pre class="mono text-xs text-slate-200 leading-relaxed overflow-x-auto" id="terminalBlock">cd ~/Downloads
+chmod +x sound_os_setup_wizard.sh
+./sound_os_setup_wizard.sh</pre>
             <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
               <span>إلغاء الإقلاع التلقائي:</span>
               <span class="mono text-[#38BDF8]">./uninstall_autostart.sh</span>
@@ -514,10 +515,10 @@
         </button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        تم توليد ملف المثبت <span class="mono font-semibold text-[#0891B2]">sound_os_setup_wizard.sh</span>. بعد اكتمال التنزيل، شغّل الأوامر التالية في الطرفية لبدء الإعداد الصوتي الأولي:
+        تم تنزيل ملف المثبت <span class="mono font-semibold text-[#0891B2]">sound_os_setup_wizard.sh</span>. عند تشغيله في الطرفية، سيستأذنك المعالج قبل تنزيل أو تثبيت أي متطلب:
       </p>
       <div class="rounded-xl bg-[#0F172A] text-slate-200 p-3 mono text-xs">
-        chmod +x Downloads/sound_os_setup_wizard.sh &amp;&amp; ./Downloads/sound_os_setup_wizard.sh
+        cd ~/Downloads &amp;&amp; chmod +x sound_os_setup_wizard.sh &amp;&amp; ./sound_os_setup_wizard.sh
       </div>
       <div class="flex justify-end">
         <button id="modalOkBtn" type="button" class="px-5 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800 transition">حسناً، فهمت</button>
@@ -525,6 +526,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=22.2" defer></script>
+  <script src="app.js?v=22.3" defer></script>
 </body>
 </html>
